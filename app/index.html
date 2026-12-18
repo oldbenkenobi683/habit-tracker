@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f5e">
+  <title>Habits</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Habits</h1>
+    <span id="status" class="pill">…</span>
+    <button id="settingsBtn" class="icon" aria-label="Settings">⚙</button>
+  </header>
+
+  <nav class="datebar">
+    <button id="prevDay" aria-label="Previous day">‹</button>
+    <input type="date" id="date">
+    <button id="nextDay" aria-label="Next day">›</button>
+  </nav>
+
+  <main>
+    <form id="habitForm"></form>
+    <p id="empty" class="muted" hidden>No habits yet. Add rows to the <b>Habits</b> tab in your Sheet, then tap ⟳.</p>
+  </main>
+
+  <footer>
+    <button id="refreshBtn" class="secondary" type="button" aria-label="Reload habits">⟳</button>
+    <button id="saveBtn" class="primary" type="button">Save</button>
+  </footer>
+
+  <dialog id="settings">
+    <form method="dialog" id="settingsForm">
+      <h2>Connect to Google Sheet</h2>
+      <label>Apps Script web app URL
+        <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" required>
+      </label>
+      <label>Token
+        <input id="cfgToken" type="text" autocomplete="off" required>
+      </label>
+      <menu>
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+        <button value="save" class="primary" id="cfgSave">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+:root {
+  --bg: #f6f5f1; --card: #fff; --ink: #1d2421; --muted: #6b736f;
+  --accent: #2f6f5e; --accent-ink: #fff; --line: #e2e0d8; --warn: #b5651d;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141816; --card: #1e2421; --ink: #e9ece9; --muted: #98a29d; --line: #2d3531; --accent: #5fb39a; --accent-ink: #0e1512; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: .6rem; padding: calc(env(safe-area-inset-top) + .8rem) 1rem .6rem; }
+h1 { font-size: 1.4rem; margin: 0; flex: 1; }
+.pill { font-size: .8rem; padding: .2rem .6rem; border-radius: 99px; background: var(--line); color: var(--muted); }
+.pill.pending { background: var(--warn); color: #fff; }
+.pill.ok { background: var(--accent); color: var(--accent-ink); }
+button { font: inherit; border: 0; border-radius: 12px; cursor: pointer; color: var(--ink); background: none; }
+button.icon { font-size: 1.3rem; padding: .3rem .5rem; }
+.datebar { display: flex; gap: .5rem; padding: 0 1rem .8rem; }
+.datebar button { font-size: 1.5rem; width: 3rem; background: var(--card); border: 1px solid var(--line); }
+.datebar input { flex: 1; font: inherit; padding: .6rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: center; }
+main { flex: 1; padding: 0 1rem 6rem; }
+.habit { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .9rem 1rem; margin-bottom: .7rem; }
+.habit .top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.habit .name { font-weight: 600; }
+.habit .meta { font-size: .8rem; color: var(--muted); }
+.habit .ctrl { margin-top: .6rem; }
+.habit input[type=number], .habit input[type=time], .habit textarea, .habit select {
+  width: 100%; font: inherit; padding: .6rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.habit textarea { min-height: 4rem; resize: vertical; }
+.stepper { display: flex; gap: .5rem; }
+.stepper button { width: 3rem; font-size: 1.3rem; background: var(--bg); border: 1px solid var(--line); }
+.stepper input { text-align: center; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button { padding: .5rem .9rem; border: 1px solid var(--line); background: var(--bg); min-width: 2.8rem; }
+.chips button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.habit.check { display: flex; align-items: center; justify-content: space-between; }
+.toggle { width: 3.4rem; height: 2rem; border-radius: 99px; background: var(--line); position: relative; flex: none; }
+.toggle::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #fff; transition: left .15s; }
+.toggle[aria-pressed=true] { background: var(--accent); }
+.toggle[aria-pressed=true]::after { left: 1.6rem; }
+footer { position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: .6rem; padding: .8rem 1rem calc(env(safe-area-inset-bottom) + .8rem); background: linear-gradient(transparent, var(--bg) 30%); }
+.primary { flex: 1; background: var(--accent); color: var(--accent-ink); padding: .9rem; font-weight: 600; font-size: 1.05rem; }
+.secondary { background: var(--card); border: 1px solid var(--line); padding: .9rem 1.1rem; }
+.muted { color: var(--muted); }
+dialog { border: 0; border-radius: 18px; background: var(--card); color: var(--ink); width: min(92vw, 28rem); padding: 1.2rem; }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog h2 { margin-top: 0; font-size: 1.15rem; }
+dialog label { display: block; margin-bottom: .9rem; font-size: .9rem; color: var(--muted); }
+dialog input { display: block; width: 100%; margin-top: .3rem; font: inherit; padding: .6rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+dialog menu { display: flex; gap: .5rem; padding: 0; margin: 0; }
+#toast { position: fixed; left: 50%; bottom: 6rem; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .5rem 1rem; border-radius: 99px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.show { opacity: .92; }
