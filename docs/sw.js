@@ -1,5 +1,5 @@
 // Caches the app shell so it opens offline. Bump VERSION when you change app files.
-const VERSION = 'habits-v2';
+const VERSION = 'habits-v3';
 const SHELL = ['./', 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // never cache Sheet API calls
   // Network first so updates show up; fall back to cache when offline.
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' }) // check GitHub for a newer copy instead of using the browser's 10-minute copy
       .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
