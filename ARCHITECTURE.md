@@ -93,7 +93,7 @@ habit-tracker/
 ├── ARCHITECTURE.md        ← this file
 ├── README.md              ← step-by-step setup
 ├── apps-script/Code.gs    ← paste into Extensions ▸ Apps Script
-└── app/                   ← static PWA; host this folder
+└── docs/                  ← static PWA; GitHub Pages serves this folder
     ├── index.html
     ├── app.js
     ├── styles.css

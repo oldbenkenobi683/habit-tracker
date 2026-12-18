@@ -17,10 +17,12 @@ See `ARCHITECTURE.md` for how it works. Setup takes about 10 minutes.
 > That keeps the same URL.
 
 ## 2. Host the app (free, GitHub Pages)
-1. Put this folder in a GitHub repo.
-2. Repo **Settings ▸ Pages**. Source: deploy from branch `main`, folder `/app`.
-   (Or move the contents of `app/` to the repo root and pick `/root`.)
-3. Your app is now at `https://<you>.github.io/<repo>/`.
+1. The repo must be **Public**: GitHub's free plan only hosts Pages from public repos.
+   That's safe, because the code holds no secrets. Your script URL and token live only on your phone.
+   (Repo **Settings ▸ General ▸ Danger Zone ▸ Change visibility**.)
+2. Repo **Settings ▸ Pages**. Under *Build and deployment*, pick Source: **Deploy from a branch**,
+   Branch: **main**, folder: **/docs**, then click **Save**.
+3. After about a minute, your app is at `https://<username>.github.io/habit-tracker/`.
 
 ## 3. Install on Android
 1. Open that URL in **Chrome** on your phone.
