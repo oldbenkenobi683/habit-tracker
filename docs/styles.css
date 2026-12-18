@@ -12,6 +12,9 @@ header { display: flex; align-items: center; gap: .6rem; padding: calc(env(safe-
 h1 { font-size: 1.4rem; margin: 0; flex: 1; }
 .pill { font-size: .8rem; padding: .2rem .6rem; border-radius: 99px; background: var(--line); color: var(--muted); }
 .pill.pending { background: var(--warn); color: #fff; }
+.pill.error { background: #b3261e; color: #fff; }
+.error-box { background: #fdecea; color: #8c1d18; border: 1px solid #f3b8b3; border-radius: 12px; padding: .8rem 1rem; margin: 0 0 .8rem; font-size: .92rem; }
+@media (prefers-color-scheme: dark) { .error-box { background: #3a1513; color: #ffb4ab; border-color: #5c2420; } }
 .pill.ok { background: var(--accent); color: var(--accent-ink); }
 button { font: inherit; border: 0; border-radius: 12px; cursor: pointer; color: var(--ink); background: none; }
 button.icon { font-size: 1.3rem; padding: .3rem .5rem; }

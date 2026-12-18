@@ -15,7 +15,7 @@ const LOG_FIXED = ['date', 'updated'];
 
 /** Run once from the editor to create the tabs. Safe to re-run. */
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = spreadsheet();
   let habits = ss.getSheetByName(HABITS_SHEET);
   if (!habits) {
     habits = ss.insertSheet(HABITS_SHEET);
@@ -38,12 +38,16 @@ function setup() {
 }
 
 function doGet(e) {
-  const p = e.parameter || {};
+  const p = (e && e.parameter) || {};
   if (p.token !== TOKEN) return json({ ok: false, error: 'unauthorized' });
-  switch (p.action || 'config') {
-    case 'config': return json({ ok: true, habits: readHabits() });
-    case 'day': return json({ ok: true, date: p.date, values: readDay(p.date) });
-    default: return json({ ok: false, error: 'unknown action' });
+  try {
+    switch (p.action || 'config') {
+      case 'config': return json({ ok: true, habits: readHabits() });
+      case 'day': return json({ ok: true, date: p.date, values: readDay(p.date) });
+      default: return json({ ok: false, error: 'unknown action' });
+    }
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message || err) });
   }
 }
 
@@ -59,6 +63,8 @@ function doPost(e) {
   try {
     const saved = entries.filter(validEntry).map(upsertDay);
     return json({ ok: true, saved: saved });
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message || err) });
   } finally {
     lock.releaseLock();
   }
@@ -66,9 +72,16 @@ function doPost(e) {
 
 // ---------- helpers ----------
 
+function spreadsheet() {
+  const ss = SpreadsheetApp.getActive();
+  if (!ss) throw new Error('This script isn’t attached to a Sheet. Open your Sheet ▸ Extensions ▸ Apps Script and paste the code there.');
+  return ss;
+}
+
 function readHabits() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(HABITS_SHEET);
-  if (!sh || sh.getLastRow() < 2) return [];
+  const sh = spreadsheet().getSheetByName(HABITS_SHEET);
+  if (!sh) throw new Error('No “Habits” tab. In Apps Script, choose setup in the dropdown and click Run.');
+  if (sh.getLastRow() < 2) return [];
   const rows = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
   const head = rows.shift().map(h => String(h).trim().toLowerCase());
   return rows
@@ -85,8 +98,8 @@ function readHabits() {
 }
 
 function logSheet() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(LOG_SHEET);
-  if (!sh) throw new Error('Run setup() first');
+  const sh = spreadsheet().getSheetByName(LOG_SHEET);
+  if (!sh) throw new Error('No “Log” tab. In Apps Script, choose setup in the dropdown and click Run.');
   return sh;
 }
 

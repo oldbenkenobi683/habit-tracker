@@ -8,25 +8,52 @@ const store = {
 const cfg = () => store.get('cfg', { url: '', token: '' });
 
 // ---------- API (Apps Script web app) ----------
-async function apiGet(params) {
-  const { url, token } = cfg();
-  const q = new URLSearchParams({ ...params, token });
-  const res = await fetch(`${url}?${q}`, { redirect: 'follow' });
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'request failed');
+// Turns every way a call to the script can fail into a message a person can act on.
+async function call(url, opts) {
+  let res;
+  try { res = await fetch(url, { redirect: 'follow', ...opts }); }
+  catch {
+    if (!navigator.onLine) throw new Error('You are offline');
+    // Blocked responses (usually a Google sign-in page) surface as a network error.
+    throw new Error("Can't reach your script. In Apps Script ▸ Deploy ▸ Manage deployments, check “Who has access” is Anyone, and that the URL in ⚙ ends in /exec.");
+  }
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); }
+  catch {
+    const page = new DOMParser().parseFromString(text, 'text/html').body?.innerText || text;
+    const msg = page.replace(/\s+/g, ' ').trim().slice(0, 220);
+    throw new Error(/sign in|accounts\.google/i.test(text)
+      ? 'Google asked for sign-in. Set the deployment’s “Who has access” to Anyone.'
+      : `Script error: ${msg || 'HTTP ' + res.status}`);
+  }
+  if (!data.ok) {
+    if (data.error === 'unauthorized') throw new Error('Token doesn’t match TOKEN in Code.gs. Check ⚙ (if you changed Code.gs, deploy a New version).');
+    throw new Error(data.error || 'request failed');
+  }
   return data;
 }
-async function apiPost(body) {
+function apiGet(params) {
+  const { url, token } = cfg();
+  return call(`${url}?${new URLSearchParams({ ...params, token })}`);
+}
+function apiPost(body) {
   const { url, token } = cfg();
   // text/plain keeps this a "simple" request, so no CORS preflight (Apps Script can't answer one).
-  const res = await fetch(url, {
-    method: 'POST', redirect: 'follow',
+  return call(url, {
+    method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ ...body, token }),
   });
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'request failed');
-  return data;
+}
+
+// Last connection problem, shown on screen until a call succeeds.
+let lastError = '';
+function setError(msg) {
+  lastError = msg || '';
+  const box = $('#error');
+  box.textContent = lastError; box.hidden = !lastError;
+  renderStatus();
 }
 
 // ---------- offline queue ----------
@@ -50,8 +77,10 @@ async function flush() {
     // Only drop entries that weren't edited again while the request was in flight.
     for (const d of saved) if (JSON.stringify(latest[d]) === JSON.stringify(q[d])) delete latest[d];
     store.set('queue', latest);
+    setError('');
   } catch (e) {
     console.warn('sync failed', e);
+    setError(e.message);
   } finally {
     flushing = false;
     renderStatus();
@@ -70,13 +99,14 @@ const today = () => toISO(new Date());
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
 function renderStatus() {
   const n = Object.keys(store.get('queue', {})).length;
   const el = $('#status');
   if (!cfg().url) { el.textContent = 'Not connected'; el.className = 'pill'; }
+  else if (lastError && navigator.onLine) { el.textContent = 'Error'; el.className = 'pill error'; }
   else if (n) { el.textContent = `${n} pending`; el.className = 'pill pending'; }
   else { el.textContent = navigator.onLine ? 'Synced' : 'Offline'; el.className = 'pill ok'; }
 }
@@ -163,8 +193,9 @@ async function loadHabits() {
   try {
     habits = (await apiGet({ action: 'config' })).habits;
     store.set('habits', habits);
+    setError('');
     render();
-  } catch (e) { toast('Could not load habits'); console.warn(e); }
+  } catch (e) { setError(e.message); console.warn(e); }
 }
 
 async function loadDay(date) {
@@ -196,7 +227,8 @@ async function save() {
   enqueue(date, Object.fromEntries([...dirty].map(k => [k, values[k] ?? null])));
   dirty = new Set();
   await flush();
-  toast(Object.keys(store.get('queue', {})).length ? 'Saved — will sync when online' : 'Saved to Sheet ✓');
+  const left = Object.keys(store.get('queue', {})).length;
+  toast(!left ? 'Saved to Sheet ✓' : lastError && navigator.onLine ? 'Saved on phone — not synced (see error)' : 'Saved — will sync when online');
 }
 
 // ---------- settings ----------
@@ -206,7 +238,10 @@ function openSettings() {
 }
 $('#settings').addEventListener('close', async () => {
   if ($('#settings').returnValue !== 'save') return;
-  store.set('cfg', { url: $('#cfgUrl').value.trim(), token: $('#cfgToken').value.trim() });
+  // Accept a pasted URL with extra bits (e.g. ?token=…) by keeping only …/exec.
+  const url = $('#cfgUrl').value.trim().replace(/[?#].*$/, '');
+  store.set('cfg', { url, token: $('#cfgToken').value.trim() });
+  setError(/\/exec$/.test(url) ? '' : 'That URL should end in /exec. Copy the Web app URL from Deploy ▸ Manage deployments.');
   renderStatus();
   await loadHabits();
   await loadDay($('#date').value);
