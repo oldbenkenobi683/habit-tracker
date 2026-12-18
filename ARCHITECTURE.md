@@ -50,11 +50,15 @@ knows a secret URL plus a shared token. The script:
 ### 3. Storage: the Google Sheet
 **Habits tab**: one row per habit. This is the schema the app renders.
 
-| id | label | type | unit | target | options | active |
-|----|-------|------|------|--------|---------|--------|
-| water | Water | number | glasses | 8 | | TRUE |
-| workout | Worked out | check | | | | TRUE |
-| mood | Mood | scale | | | 1-5 | TRUE |
+| id | label | type | unit | target | options | active | days |
+|----|-------|------|------|--------|---------|--------|------|
+| water | Water | number | glasses | 8 | | TRUE | |
+| workout | Worked out | check | | | | TRUE | Mon,Wed,Fri |
+| mood | Mood | scale | | | 1-5 | TRUE | |
+
+`days` limits which weekdays a habit appears on (blank = every day; also `weekdays`, `weekends`).
+The app filters by the selected date's weekday and shows a done count; a `number` with a
+target counts as done once it reaches the target.
 
 Supported `type`s:
 - `check`: yes/no

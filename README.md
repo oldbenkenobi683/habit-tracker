@@ -40,3 +40,7 @@ Edit the **Habits** tab. No code changes or redeploy are needed. In the app, tap
 | unit / target | optional, shown next to number habits |
 | options | `1-5` for scale, `Gym,Run,Yoga` for choice |
 | active | `FALSE` hides the habit (its data stays) |
+| days | which days it shows up: blank = every day, or e.g. `Mon,Wed,Fri`, `weekdays`, `weekends`, `Sat Sun` |
+
+The app shows only the items scheduled for the selected day, with a "2 of 5 done" count at the top.
+(An item that's off that day still appears if something was already logged for it.)

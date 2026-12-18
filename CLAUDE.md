@@ -11,7 +11,7 @@ Personal habit tracker for Android. The owner is not a developer, so explain ste
   Who has access: Anyone. The app calls the `/exec` URL with a shared `TOKEN`.
   The URL and token live only in the phone's localStorage and never in this repo.
 - Sheet tabs: **Habits** (the config that drives the UI: id, label, type, unit, target,
-  options, active) and **Log** (one row per day, one column per habit id).
+  options, active, days) and **Log** (one row per day, one column per habit id).
 - Habit types: check, number, scale, choice, text, time.
 - More detail is in ARCHITECTURE.md and README.md.
 
@@ -27,4 +27,6 @@ Personal habit tracker for Android. The owner is not a developer, so explain ste
 
 ## Status
 - Setup is done (Dec 2026): Sheet connected, app working on the phone with the 3 example habits.
-- Next: replace the example habits with the owner's real list.
+- Dec 18 2026: added a `days` column (per-weekday checklist) and a done count. App version 4.
+  Owner's habits being added: shower, read30 (read 30+ min), laundry (number, loads), outside.
+  The owner wants this to grow into a daily checklist app.

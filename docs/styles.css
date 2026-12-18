@@ -55,3 +55,5 @@ dialog menu { display: flex; gap: .5rem; padding: 0; margin: 0; }
 #toast { position: fixed; left: 50%; bottom: 6rem; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .5rem 1rem; border-radius: 99px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 #toast.show { opacity: .92; }
 .version { font-size: .8rem; margin: -.3rem 0 .9rem; }
+.progress { margin: 0 0 .7rem; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.progress.all { color: var(--accent); }

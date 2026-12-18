@@ -111,7 +111,7 @@ function renderStatus() {
   else { el.textContent = navigator.onLine ? 'Synced' : 'Offline'; el.className = 'pill ok'; }
 }
 
-function setVal(id, v) { values[id] = v; dirty.add(id); }
+function setVal(id, v) { values[id] = v; dirty.add(id); renderProgress(habitsForDay($('#date').value)); }
 
 function parseScale(opt) {
   const m = /^(\d+)\s*-\s*(\d+)$/.exec(opt.trim());
@@ -181,10 +181,56 @@ function renderHabit(h) {
   return el('div', { class: 'habit' }, head, el('div', { class: 'ctrl' }, ctrl));
 }
 
+// ---------- days of the week ----------
+// A habit's `days` cell picks which weekdays it shows on, e.g. "Mon,Wed,Fri", "weekdays",
+// "weekends", "Sat Sun". Blank (or "daily") means every day. 0 = Sunday … 6 = Saturday.
+const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+function parseDays(text) {
+  const t = String(text || '').trim().toLowerCase();
+  if (!t || t === 'daily' || t === 'every day' || t === 'everyday' || t === 'all') return null;
+  const set = new Set();
+  for (const w of t.split(/[\s,;/]+/).filter(Boolean)) {
+    if (w.startsWith('weekday')) [1, 2, 3, 4, 5].forEach(d => set.add(d));
+    else if (w.startsWith('weekend')) [0, 6].forEach(d => set.add(d));
+    else {
+      const i = DAY_NAMES.indexOf(w.slice(0, 3));
+      if (i >= 0) set.add(i);
+    }
+  }
+  return set.size ? set : null; // unreadable text: show every day rather than hide the habit
+}
+function weekday(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+const hasValue = v => v !== undefined && v !== null && v !== '';
+// Habits for the selected date. A habit that's off that day still shows if something was logged for it.
+function habitsForDay(date) {
+  const wd = weekday(date);
+  return habits.filter(h => { const s = parseDays(h.days); return !s || s.has(wd) || hasValue(values[h.id]); });
+}
+
+function isDone(h, v) {
+  if (h.type === 'check') return v === true || String(v).toUpperCase() === 'TRUE';
+  if (!hasValue(v)) return false;
+  if (h.type === 'number' && h.target != null && !Number.isNaN(h.target)) return Number(v) >= h.target;
+  return true;
+}
+function renderProgress(list) {
+  const done = list.filter(h => isDone(h, values[h.id])).length;
+  const p = $('#progress');
+  const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][weekday($('#date').value || today())];
+  p.hidden = !list.length;
+  p.textContent = `${day} · ` + (done === list.length ? `all ${list.length} done ✓` : `${done} of ${list.length} done`);
+  p.classList.toggle('all', done === list.length && list.length > 0);
+}
+
 function render() {
-  const form = $('#habitForm');
-  form.replaceChildren(...habits.map(renderHabit));
+  const list = habitsForDay($('#date').value || today());
+  $('#habitForm').replaceChildren(...list.map(renderHabit));
   $('#empty').hidden = habits.length > 0;
+  $('#noneToday').hidden = !(habits.length && !list.length);
+  renderProgress(list);
 }
 
 // ---------- loading ----------

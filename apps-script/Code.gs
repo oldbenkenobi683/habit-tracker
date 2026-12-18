@@ -10,7 +10,7 @@ const TOKEN = 'CHANGE-ME-to-a-long-random-string';
 
 const HABITS_SHEET = 'Habits';
 const LOG_SHEET = 'Log';
-const HABIT_HEADERS = ['id', 'label', 'type', 'unit', 'target', 'options', 'active'];
+const HABIT_HEADERS = ['id', 'label', 'type', 'unit', 'target', 'options', 'active', 'days'];
 const LOG_FIXED = ['date', 'updated'];
 
 /** Run once from the editor to create the tabs. Safe to re-run. */
@@ -22,9 +22,9 @@ function setup() {
     habits.getRange(1, 1, 1, HABIT_HEADERS.length).setValues([HABIT_HEADERS]).setFontWeight('bold');
     // Placeholder examples — replace with your real habits.
     habits.getRange(2, 1, 3, HABIT_HEADERS.length).setValues([
-      ['water', 'Water', 'number', 'glasses', 8, '', true],
-      ['workout', 'Worked out', 'check', '', '', '', true],
-      ['mood', 'Mood', 'scale', '', '', '1-5', true],
+      ['water', 'Water', 'number', 'glasses', 8, '', true, ''],
+      ['workout', 'Worked out', 'check', '', '', '', true, 'Mon,Wed,Fri'],
+      ['mood', 'Mood', 'scale', '', '', '1-5', true, ''],
     ]);
     habits.setFrozenRows(1);
   }
@@ -92,8 +92,9 @@ function readHabits() {
       label: String(h.label || h.id),
       type: String(h.type || 'check').toLowerCase(),
       unit: String(h.unit || ''),
-      target: h.target === '' ? null : Number(h.target),
+      target: h.target === '' || h.target == null ? null : Number(h.target),
       options: String(h.options || ''),
+      days: String(h.days || ''), // e.g. "Mon,Wed,Fri" or "weekdays"; blank = every day
     }));
 }
 

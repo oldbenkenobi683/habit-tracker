@@ -1,5 +1,5 @@
 // Caches the app shell so it opens offline. Bump VERSION when you change app files.
-const VERSION = 'habits-v3';
+const VERSION = 'habits-v4';
 const SHELL = ['./', 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
